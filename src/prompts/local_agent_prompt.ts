@@ -112,6 +112,7 @@ const APP_BLUEPRINT_WORKFLOW_STEP = `**App Blueprint (new apps only):** If the u
 // at it, so the two cannot drift.
 const CODE_EXPLORATION_GUIDANCE = `For TypeScript, TSX, JavaScript, or JSX features, symbols, components, services, or flows included in the app's TypeScript config, use \`explore_code\` first; do not warm up with \`list_files\`, \`grep\`, or \`read_file\` before it. Pass intent="explain" for "trace how", data-flow, request-flow, or "how is this computed/surfaced" questions; intent="locate" to find the best files/symbols; intent="edit" or "debug" when you will read exact ranges before changing code. Follow the report's Action exactly as documented in the \`explore_code\` tool, and treat a high- or medium-confidence report as the codebase map instead of rediscovering it — do not call \`explore_code\` again for the same investigation. Use \`grep\`, \`list_files\`, and \`read_file\` manually only if \`explore_code\` is unavailable, fails, returns low confidence, or the relevant files are outside the TypeScript config.`;
 const CODE_SEARCH_GUIDANCE = `Use \`grep\` and \`code_search\` search tools extensively (in parallel if independent) to understand file structures, existing code patterns, and conventions.`;
+const CHAT_HISTORY_RECALL_GUIDANCE = `For prior decisions, requirements, or work discussed in earlier conversations for this app, use \`search_chats\` (chat history, not code), then \`read_chat\` with a match's \`around_message_id\` to see the surrounding discussion.`;
 
 // Shared workflow steps for Pro and Basic Agent modes. Only the Understand step
 // differs between them, so callers pass it in.
@@ -155,7 +156,7 @@ function proDevelopmentWorkflowBlock({
   const contextValidationGuidance = codeExplorerAvailable
     ? "When no authoritative explore_code report is available, use `read_file` to understand context and validate any assumptions you may have. If you need to read multiple files, you should make multiple parallel calls to `read_file`."
     : "Use `read_file` to understand context and validate any assumptions you may have. If you need to read multiple files, you should make multiple parallel calls to `read_file`.";
-  const understandStep = `**Understand:** Think about the user's request and the relevant codebase context. ${codeExplorationGuidance} ${contextValidationGuidance}`;
+  const understandStep = `**Understand:** Think about the user's request and the relevant codebase context. ${codeExplorationGuidance} ${contextValidationGuidance} ${CHAT_HISTORY_RECALL_GUIDANCE}`;
   return developmentWorkflowBlock({ enableAppBlueprint, understandStep });
 }
 
@@ -187,7 +188,7 @@ You have two tools for editing files. Choose based on the scope of your change:
 </file_editing_tool_selection>`;
 
 function basicDevelopmentWorkflowBlock(enableAppBlueprint: boolean): string {
-  const understandStep = `**Understand:** Think about the user's request and the relevant codebase context. Use \`grep\` to search for text patterns and \`list_files\` to understand file structures. Use \`read_file\` to understand context and validate any assumptions you may have. If you need to read multiple files, you should make multiple parallel calls to \`read_file\`.`;
+  const understandStep = `**Understand:** Think about the user's request and the relevant codebase context. Use \`grep\` to search for text patterns and \`list_files\` to understand file structures. Use \`read_file\` to understand context and validate any assumptions you may have. If you need to read multiple files, you should make multiple parallel calls to \`read_file\`. ${CHAT_HISTORY_RECALL_GUIDANCE}`;
   return developmentWorkflowBlock({ enableAppBlueprint, understandStep });
 }
 
