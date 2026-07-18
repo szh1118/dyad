@@ -77,7 +77,7 @@ jobs:
         run: node scripts/issue-agent/render-template.mjs
 
       - name: PR Review
-        uses: anthropics/claude-code-action@v1.0.96
+        uses: anthropics/claude-code-action@5fb899572b81d2bb648d4d187173a2f423a9677c # v1.0.96
         env:
           # Default is 32,000 which Claude willl sometimes hit.
           # https://code.claude.com/docs/en/settings

@@ -48,7 +48,7 @@ jobs:
         run: node scripts/issue-agent/render-template.mjs
 
       - name: Triage issue
-        uses: anthropics/claude-code-base-action@beta
+        uses: anthropics/claude-code-base-action@e8132bc5e637a42c27763fc757faa37e1ee43b34 # beta
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
